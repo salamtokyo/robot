@@ -1,0 +1,3 @@
+id,date,heure,type,titre,statut,feed
+# Une ligne par post. Heure de Paris. type : reel, carrousel, image. statut : pret, brouillon, annule.,,,,,,
+# Fichiers : medias/<id>/ (JPEG 01.jpg, 02.jpg… ; ou video.mp4 + cover.jpg) et legendes/<id>.txt,,,,,,

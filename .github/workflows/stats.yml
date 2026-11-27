@@ -1,0 +1,37 @@
+name: Stats Instagram
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # chaque jour vers 6 h 17 à Paris
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Relever les chiffres
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python -m robot.stats
+      - name: Enregistrer
+        run: |
+          git config user.name "robot-salamtokyo"
+          git config user.email "robot@users.noreply.github.com"
+          git add stats
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Robot : stats du jour"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          fi

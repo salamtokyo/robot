@@ -1,0 +1,51 @@
+name: Publier sur Instagram
+
+on:
+  schedule:
+    # Toutes les 10 min de 6 h à 21 h 50 UTC (7 h à 22 h 50 à Paris en hiver).
+    - cron: "*/10 6-21 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "publier ou verifier (verifier = rien n'est publié)"
+        default: verifier
+        type: choice
+        options: [verifier, publier]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - name: Publier ce qui est dû
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          MEDIA_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          if [ "${{ inputs.mode }}" = "verifier" ]; then
+            python -m robot.publier --verifier --urls
+          else
+            python -m robot.publier
+          fi
+      - name: Enregistrer l'état
+        if: always()
+        run: |
+          git config user.name "robot-salamtokyo"
+          git config user.email "robot@users.noreply.github.com"
+          git add etat
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Robot : état des publications"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          fi

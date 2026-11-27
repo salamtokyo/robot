@@ -1,0 +1,34 @@
+name: Prolonger la clé Instagram
+
+on:
+  schedule:
+    - cron: "41 3 1,15 * *"   # le 1er et le 15 du mois
+  workflow_dispatch:
+
+jobs:
+  jeton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - id: refresh
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python -m robot.jeton
+      - name: Réenregistrer la nouvelle clé (si l'API en a donné une)
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "ERREUR : nouvelle clé reçue mais pas de secret GH_PAT pour la réenregistrer."
+            echo "Génère une nouvelle clé dans Meta (voir README, étape 3) et colle-la dans IG_TOKEN."
+            rm -f /tmp/ig_new_token; exit 1
+          fi
+          gh secret set IG_TOKEN --repo "${{ github.repository }}" < /tmp/ig_new_token
+          rm -f /tmp/ig_new_token
+          echo "Nouvelle clé enregistrée."

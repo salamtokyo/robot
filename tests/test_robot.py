@@ -210,3 +210,13 @@ def test_stats(repo):
     resume = (repo / "stats/resume.md").read_text()
     assert "@salamtokyo.jp" in resume and "Where to pray in Tokyo" in resume and "| 7 |" in resume
     assert "2026-12-01" in (repo / "stats/historique.csv").read_text()
+
+
+def test_sans_cle_pas_d_echec(repo, monkeypatch):
+    """Sans clé (robot en sommeil), stats et prolongation finissent en succès : pas d'e-mail."""
+    import os, subprocess, sys
+    env = {k: v for k, v in os.environ.items() if k != "IG_TOKEN"}
+    root = Path(__file__).resolve().parent.parent
+    for mod in ("robot.stats", "robot.jeton"):
+        r = subprocess.run([sys.executable, "-m", mod], cwd=root, env=env, capture_output=True, text=True)
+        assert r.returncode == 0 and "sommeil" in r.stdout

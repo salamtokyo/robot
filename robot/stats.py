@@ -75,6 +75,11 @@ def run(ig=None, today=None):
 
 
 if __name__ == "__main__":
+    import os
+    if not os.environ.get("IG_TOKEN", "").strip():
+        # Robot en sommeil : la publication passe par Buffer, pas de clé Instagram ici.
+        print("::notice::Pas de clé IG_TOKEN : stats sautées (robot en sommeil).")
+        sys.exit(0)
     try:
         sys.exit(run())
     except IGError as e:

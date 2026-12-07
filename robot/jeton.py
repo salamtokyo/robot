@@ -13,8 +13,8 @@ from .ig import IGError, refresh_token
 def main():
     old = os.environ.get("IG_TOKEN", "").strip()
     if not old:
-        print("ERREUR clé IG_TOKEN absente")
-        return 1
+        print("::notice::Pas de clé IG_TOKEN : rien à prolonger (robot en sommeil).")
+        return 0
     try:
         new, expires = refresh_token(old)
     except IGError as e:

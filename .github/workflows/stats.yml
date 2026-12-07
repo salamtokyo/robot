@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "robot-salamtokyo"
           git config user.email "robot@users.noreply.github.com"
-          git add stats
+          git add -A -- stats 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -q -m "Robot : stats du jour"
             for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
